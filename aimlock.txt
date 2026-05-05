@@ -1,0 +1,190 @@
+--[[ 
+    PREMIUM GATE UI - FOLLOW ONLY VERSION
+    Owner ID: 9046830223
+    Features: Follow Gate, Hard Lock Aimbot, ESP All, Team Check Lock
+]]
+
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local player = game.Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local setclipboard = setclipboard or print
+
+-- Configuration
+local targetId = 9046830223
+local profileLink = "https://roblox.com.ug/users/9046830223/profile"
+local Config = {Aimbot = false, ESP = false, FOV = 500, AimPart = "Head"}
+
+-- --- FOLLOW CHECK (PROXY) ---
+local function CheckIfFollowing()
+    local success, response = pcall(function()
+        return HttpService:JSONDecode(game:HttpGet("https://friends.roproxy.com/v1/users/"..player.UserId.."/followings/"..targetId.."/exists"))
+    end)
+    return success and response and response.success == true
+end
+
+-- --- MAIN UI SETUP ---
+local sg = Instance.new("ScreenGui", player.PlayerGui)
+sg.Name = "RestrictedAccessUI"
+sg.ResetOnSpawn = false
+
+local Main = Instance.new("Frame", sg)
+Main.Size = UDim2.new(0, 340, 0, 320) -- Thu nhỏ chiều cao vì bỏ Group
+Main.Position = UDim2.new(0.5, -170, 0.5, -160)
+Main.BackgroundColor3 = Color3.fromRGB(13, 13, 15)
+Main.BorderSizePixel = 0
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+
+-- Top Accent Bar
+local TopBar = Instance.new("Frame", Main)
+TopBar.Size = UDim2.new(1, 0, 0, 3)
+TopBar.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+TopBar.BorderSizePixel = 0
+
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.Position = UDim2.new(0, 0, 0, 15)
+Title.Text = "RESTRICTED ACCESS"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.BackgroundTransparency = 1
+
+local Desc = Instance.new("TextLabel", Main)
+Desc.Size = UDim2.new(1, -40, 0, 40)
+Desc.Position = UDim2.new(0, 20, 0, 60)
+Desc.Text = "Complete the task below to access\nthe owner script"
+Desc.TextColor3 = Color3.fromRGB(150, 150, 150)
+Desc.Font = Enum.Font.Gotham
+Desc.TextSize = 14
+Desc.BackgroundTransparency = 1
+
+-- Task Button (Follow Only)
+local followBtn = Instance.new("TextButton", Main)
+followBtn.Size = UDim2.new(0.85, 0, 0, 60)
+followBtn.Position = UDim2.new(0.075, 0, 0.4, 0)
+followBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 23)
+followBtn.Text = "Follow Developer (Required)"
+followBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+followBtn.Font = Enum.Font.GothamMedium
+followBtn.TextSize = 15
+followBtn.AutoButtonColor = true
+Instance.new("UICorner", followBtn).CornerRadius = UDim.new(0, 4)
+Instance.new("UIStroke", followBtn).Color = Color3.fromRGB(40, 40, 45)
+
+local SideBar = Instance.new("Frame", followBtn)
+SideBar.Size = UDim2.new(0, 4, 0.6, 0)
+SideBar.Position = UDim2.new(0, 5, 0.2, 0)
+SideBar.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+SideBar.BorderSizePixel = 0
+
+followBtn.MouseButton1Click:Connect(function()
+    setclipboard(profileLink)
+    followBtn.Text = "PROFILE LINK COPIED!"
+    task.wait(2)
+    followBtn.Text = "Follow Developer (Required)"
+end)
+
+-- Verify Button
+local VerifyBtn = Instance.new("TextButton", Main)
+VerifyBtn.Size = UDim2.new(0.85, 0, 0, 50)
+VerifyBtn.Position = UDim2.new(0.075, 0, 0.75, 0)
+VerifyBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+VerifyBtn.Text = "Check API Status"
+VerifyBtn.TextColor3 = Color3.new(1, 1, 1)
+VerifyBtn.Font = Enum.Font.GothamBold
+VerifyBtn.TextSize = 16
+Instance.new("UICorner", VerifyBtn).CornerRadius = UDim.new(0, 4)
+local vStroke = Instance.new("UIStroke", VerifyBtn)
+vStroke.Color = Color3.fromRGB(0, 170, 255)
+vStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- --- POST-VERIFICATION SCRIPT ---
+function StartMainScript()
+    Main:TweenPosition(UDim2.new(0.5, -170, 1.2, 0), "In", "Back", 0.5)
+    task.wait(0.6)
+    Main:Destroy()
+    
+    local HackMenu = Instance.new("Frame", sg)
+    HackMenu.Size = UDim2.new(0, 140, 0, 110)
+    HackMenu.Position = UDim2.new(0.05, 0, 0.4, 0)
+    HackMenu.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    Instance.new("UICorner", HackMenu)
+    Instance.new("UIStroke", HackMenu).Color = Color3.fromRGB(0, 170, 255)
+
+    local function AddToggle(text, pos, callback)
+        local b = Instance.new("TextButton", HackMenu)
+        b.Size = UDim2.new(0.9, 0, 0, 35)
+        b.Position = pos
+        b.Text = text..": OFF"
+        b.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+        b.TextColor3 = Color3.new(1, 1, 1)
+        Instance.new("UICorner", b)
+        b.MouseButton1Click:Connect(function()
+            local s = callback()
+            b.Text = text..": "..(s and "ON" or "OFF")
+            b.BackgroundColor3 = s and Color3.fromRGB(50, 150, 50) or Color3.fromRGB(150, 50, 50)
+        end)
+    end
+
+    AddToggle("LOCK", UDim2.new(0.05, 0, 0.15, 0), function() Config.Aimbot = not Config.Aimbot return Config.Aimbot end)
+    AddToggle("ESP", UDim2.new(0.05, 0, 0.55, 0), function() Config.ESP = not Config.ESP return Config.ESP end)
+end
+
+VerifyBtn.MouseButton1Click:Connect(function()
+    VerifyBtn.Text = "VERIFYING..."
+    if CheckIfFollowing() then
+        VerifyBtn.Text = "AUTHORIZED!"
+        VerifyBtn.TextColor3 = Color3.new(0, 1, 0)
+        task.wait(1)
+        StartMainScript()
+    else
+        VerifyBtn.Text = "FAILED: NOT FOLLOWING"
+        VerifyBtn.TextColor3 = Color3.new(1, 0, 0)
+        task.wait(2)
+        VerifyBtn.Text = "Check API Status"
+        VerifyBtn.TextColor3 = Color3.new(1, 1, 1)
+    end
+end)
+
+-- --- CORE LOGIC ---
+RunService.RenderStepped:Connect(function()
+    if Config.Aimbot then
+        local target = nil
+        local dist = Config.FOV
+        for _, v in pairs(game.Players:GetPlayers()) do
+            if v ~= player and v.Character and (v.Team ~= player.Team or v.Team == nil) then
+                local hum = v.Character:FindFirstChildOfClass("Humanoid")
+                if hum and hum.Health > 0 then
+                    local p = v.Character:FindFirstChild(Config.AimPart) or v.Character:FindFirstChild("HumanoidRootPart")
+                    if p then
+                        local screenPos, vis = Camera:WorldToViewportPoint(p.Position)
+                        if vis then
+                            local mag = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)).Magnitude
+                            if mag < dist then target = p dist = mag end
+                        end
+                    end
+                end
+            end
+        end
+        if target then Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, target.Position) end
+    end
+
+    if Config.ESP then
+        for _, v in pairs(game.Players:GetPlayers()) do
+            if v ~= player and v.Character then
+                local h = v.Character:FindFirstChild("OwnerESP")
+                if not h then
+                    h = Instance.new("Highlight", v.Character)
+                    h.Name = "OwnerESP"
+                    h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                end
+                h.FillColor = (v.Team ~= player.Team or v.Team == nil) and Color3.new(1,0,0) or Color3.new(0,1,0)
+            end
+        end
+    else
+        for _, v in pairs(game.Players:GetPlayers()) do
+            if v.Character and v.Character:FindFirstChild("OwnerESP") then v.Character.OwnerESP:Destroy() end
+        end
+    end
+end)
